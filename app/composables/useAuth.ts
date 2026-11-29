@@ -1,5 +1,6 @@
 import type { ISignInResult, IUser } from '~/types/auth';
 import { getSupabaseErrorKind, getRetryAfterSeconds } from '~/utils/supabaseErrors';
+import { memberPreferencesKey } from '~/utils/preferences';
 
 interface IAuthUserFields {
   id: string;
@@ -44,6 +45,39 @@ export const useAuth = () => {
     } catch (err) {
       error.value = err instanceof Error ? err.message : '登出失敗';
       console.error('Logout error:', err);
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 刪除帳號: deletes the signed-in member's account and all of their records (database function
+   * delete_own_account), then forgets the session here. Resolves whether it was deleted.
+   */
+  const deleteAccount = async (): Promise<boolean> => {
+    try {
+      isLoading.value = true;
+      error.value = null;
+
+      if (!supabase) {
+        throw new Error('Supabase 未初始化');
+      }
+
+      const id = user.value?.id;
+      const { error: err } = await supabase.rpc('delete_own_account');
+      if (err) throw err;
+
+      // The account is gone on the server, so the logout request is expected to fail (403 in the
+      // browser's network log): supabase-js ignores a 401 / 403 / 404 there and still removes this
+      // browser's session. Also drop the copy of the member's 偏好設定 kept in localStorage.
+      await supabase.auth.signOut({ scope: 'local' });
+      if (id) localStorage.removeItem(memberPreferencesKey(id));
+      user.value = null;
+      return true;
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : '刪除帳號失敗';
+      console.error('Delete account error:', err);
+      return false;
     } finally {
       isLoading.value = false;
     }
@@ -160,6 +194,7 @@ export const useAuth = () => {
     setUser,
     setSessionUser,
     logout,
+    deleteAccount,
     signInWithMagicLink,
     verifySession,
     initAuth,

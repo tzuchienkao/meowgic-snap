@@ -69,20 +69,27 @@
       </app-cat-ear-card>
     </div>
 
-    <!-- Delete confirm (UI only for now: nothing is deleted) -->
+    <!-- Delete confirm: deletes the account and every record, then goes to the home page -->
     <app-dialog
       :open="isDeleteDialogOpen"
       alert
       title="確定要刪除帳號？"
-      @close="isDeleteDialogOpen = false"
+      @close="onDeleteDialogClose"
     >
       <app-illustration-slot class="delete-dialog-placeholder">
         <img src="~/assets/images/cats-holding-book.svg" class="h-30" alt="貓咪插畫：緊抓帳本不放" />
       </app-illustration-slot>
       <p class="delete-dialog__text">{{ DELETE_WARNING }}</p>
+      <app-alert v-if="deleteError" class="delete-dialog__alert">{{ deleteError }}</app-alert>
       <div class="delete-dialog__actions">
-        <app-button variant="danger" full label="刪除帳號" @click="onDeleteConfirmClick" />
-        <app-button variant="secondary" full label="先不要" @click="isDeleteDialogOpen = false" />
+        <app-button
+          variant="danger"
+          full
+          :label="isDeleting ? '刪除中...' : '刪除帳號'"
+          :disabled="isDeleting"
+          @click="onDeleteConfirmClick"
+        />
+        <app-button variant="secondary" full label="先不要" :disabled="isDeleting" @click="onDeleteDialogClose" />
       </div>
     </app-dialog>
   </div>
@@ -94,15 +101,18 @@ import { MAX_DISPLAY_NAME_LENGTH } from '~/constants/user';
 import { usePreferences } from '~/composables/usePreferences';
 import { MemberSaveStatus } from '~/types/preferences';
 import { FEATURE_NOT_READY_MESSAGE } from '~/constants/feature';
+import { RouteName } from '~/constants/navigation';
 
 const NAME_HINT = '顯示在右上角';
 const DELETE_WARNING = '帳號和全部紀錄都會永久刪除，救不回來喵。';
 const MESSAGES = {
   nameSaved: '名稱存好了喵',
   nameFailed: '名稱沒有存成功喵，再試一次看看',
+  accountDeleted: '帳號和紀錄都刪掉了喵，有緣再見',
+  deleteFailed: '帳號沒有刪除成功喵，再試一次看看',
 } as const;
 
-const { user, updateUserName } = useAuth();
+const { user, updateUserName, deleteAccount } = useAuth();
 const { showToast } = useToast();
 const { saveStatus, retrySave } = usePreferences();
 
@@ -123,6 +133,9 @@ const userName = reactive({
 
 const isSavingName = ref(false);
 const isDeleteDialogOpen = ref(false);
+const isDeleting = ref(false);
+/** Why the last delete failed (shown in the dialog, which stays open) */
+const deleteError = ref('');
 
 // 儲存 shows only for a valid name that differs from the saved one
 const canSaveName = computed(() => !userName.hasError && userName.value !== savedName.value);
@@ -146,14 +159,30 @@ const onSaveNameClick = async () => {
   }
 };
 
-// 停用 / 刪除帳號: UI only for now
+// 停用帳號: UI only for now
 const onDeactivateClick = () => {
   showToast(FEATURE_NOT_READY_MESSAGE);
 };
 
-const onDeleteConfirmClick = () => {
+const onDeleteDialogClose = () => {
+  if (isDeleting.value) return;
+  deleteError.value = '';
   isDeleteDialogOpen.value = false;
-  showToast(FEATURE_NOT_READY_MESSAGE);
+};
+
+const onDeleteConfirmClick = async () => {
+  isDeleting.value = true;
+  deleteError.value = '';
+  const isDeleted = await deleteAccount();
+  isDeleting.value = false;
+
+  if (!isDeleted) {
+    deleteError.value = MESSAGES.deleteFailed;
+    return;
+  }
+  isDeleteDialogOpen.value = false;
+  showToast(MESSAGES.accountDeleted);
+  await navigateTo({ name: RouteName.Index });
 };
 </script>
 

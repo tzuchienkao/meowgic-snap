@@ -92,7 +92,7 @@ RLS 決定能動哪幾列，欄位權限決定能動哪些欄位（[`20261128000
   - 免費方案的專案**一週沒有使用會被暫停**，暫停期間排程不會執行；恢復後下一次執行就會把累積的舊紀錄一起刪掉，RLS 也會先擋住，不影響使用。
 - **不是會計憑證**：商業會計法規定會計憑證至少保存 5 年、帳簿和財務報表至少保存 10 年，但這是**使用者自己的公司**要保存的正式紀錄，不是這個工具的責任。這裡的紀錄只是方便回頭查看的計算結果，2 年就夠了。建議在紀錄頁註明「這不是會計憑證，需要留存請匯出 CSV 自行保存」。實際的留存規定請以會計師的意見為準。
 - **個資**：`rows` 會存到別人的姓名和金額（例如員工薪資），靠 RLS 保護。會員按「計算並存檔」的地方要加一行說明，例如「計算結果（含姓名與金額）會存在雲端 2 年，只有你看得到」。
-- **刪除帳號**：`user_id` 設了 `on delete cascade`，帳號刪除時紀錄會一起刪除。
+- **刪除帳號**：設定頁的「刪除帳號」呼叫 `delete_own_account()`（[`20261129000000_delete_own_account.sql`](../supabase/migrations/20261129000000_delete_own_account.sql)）。前端只有 anon key，不能直接刪 `auth.users`，所以這個函式用 `security definer`（以擁有者身分執行），但只會刪掉呼叫者自己（`auth.uid()`），而且只有登入的會員能呼叫。`user_id` 設了 `on delete cascade`，帳號刪除時紀錄會一起刪除；登入工作階段也由 Supabase 一併清掉。
 
 ## 6. 決定事項
 
@@ -110,6 +110,7 @@ SQL 存在專案的 `supabase/migrations/`（Supabase CLI 預設讀取的位置�
 2. [`20261126000100_schedule_delete_old_records.sql`](../supabase/migrations/20261126000100_schedule_delete_old_records.sql)：啟用 `pg_cron`，建立每天刪除超過 2 年紀錄的排程。要在第 1 份之後執行，因為它會刪 `records` 的資料。
 3. [`20261127000000_create_dashboard_summary.sql`](../supabase/migrations/20261127000000_create_dashboard_summary.sql)：儀表板彙總函式 `get_dashboard_summary()`。
 4. [`20261128000000_harden_records.sql`](../supabase/migrations/20261128000000_harden_records.sql)：欄位權限（修改只能改名、新增不能指定日期）與資料大小限制。
+5. [`20261129000000_delete_own_account.sql`](../supabase/migrations/20261129000000_delete_own_account.sql)：刪除帳號用的函式 `delete_own_account()`。
 
 之後要修改資料庫（例如加欄位、改排程時間），不要改已經執行過的檔案，而是新增一份時間戳記更晚的 migration。
 

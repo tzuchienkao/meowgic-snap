@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { ref, type Ref } from 'vue';
+import AppAlert from '../../components/app/Alert/Alert.vue';
 import AppButton from '../../components/app/Button/Button.vue';
 import AppCard from '../../components/app/Card/Card.vue';
 import AppCatEarCard from '../../components/app/CatEarCard/CatEarCard.vue';
@@ -15,6 +16,7 @@ import AppPreferencesForm from '../../components/app/PreferencesForm/Preferences
 import SettingsPage from '../../pages/settings.vue';
 import { MEMBER_SAVE_DEBOUNCE_MS } from '../../composables/usePreferences';
 import { createFakeSupabase, type FakeSupabase } from '../helpers/fakeSupabase';
+import { RouteName } from '../../constants/navigation';
 
 interface ITestUser {
   id: string;
@@ -29,6 +31,8 @@ const useStateStub = <T>(key: string, init: () => T) => {
 };
 let userRef: Ref<ITestUser | null>;
 let updateUserName: ReturnType<typeof vi.fn>;
+let deleteAccount: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
+let navigateTo: ReturnType<typeof vi.fn>;
 let showToast: ReturnType<typeof vi.fn>;
 let supabase: FakeSupabase;
 let wrapper: VueWrapper | undefined;
@@ -38,6 +42,7 @@ const mountPage = () => {
     attachTo: document.body,
     global: {
       components: {
+        AppAlert,
         AppButton,
         AppCard,
         AppCatEarCard,
@@ -69,7 +74,13 @@ beforeEach(() => {
   });
   showToast = vi.fn();
   vi.stubGlobal('useState', useStateStub);
-  vi.stubGlobal('useAuth', () => ({ user: userRef, updateUserName }));
+  deleteAccount = vi.fn(async () => {
+    userRef.value = null;
+    return true;
+  });
+  navigateTo = vi.fn();
+  vi.stubGlobal('useAuth', () => ({ user: userRef, updateUserName, deleteAccount }));
+  vi.stubGlobal('navigateTo', navigateTo);
   vi.stubGlobal('useToast', () => ({ showToast }));
   supabase = createFakeSupabase(() => userRef.value?.id ?? null);
   vi.stubGlobal('useNuxtApp', () => ({ $supabase: supabase }));
@@ -175,7 +186,7 @@ describe('pages/settings.vue', () => {
       expect(showToast).toHaveBeenCalledWith('這個功能還在準備中喵');
     });
 
-    it('刪除帳號 opens an alert dialog; confirming closes it with the "not ready" toast', async () => {
+    it('刪除帳號 opens an alert dialog with the warning', async () => {
       const w = mountPage();
       expect(w.find('.app-dialog').exists()).toBe(false);
 
@@ -190,9 +201,44 @@ describe('pages/settings.vue', () => {
       const confirm = panel.find('.delete-dialog__actions button');
       expect(confirm.text()).toBe('刪除帳號');
       expect(confirm.classes()).toEqual(expect.arrayContaining(['app-button--danger', 'app-button--full']));
-      await confirm.trigger('click');
+      expect(deleteAccount).not.toHaveBeenCalled();
+    });
+
+    it('confirming deletes the account, says goodbye and goes to the home page', async () => {
+      let finish: (value: boolean) => void = () => {};
+      deleteAccount.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+      const w = mountPage();
+      await w.find('.account-row--warn button').trigger('click');
+      await w.find('.delete-dialog__actions button').trigger('click');
+
+      // While deleting: both buttons locked
+      const buttons = w.findAll('.delete-dialog__actions button');
+      expect(buttons[0]!.text()).toBe('刪除中...');
+      expect(buttons.every((b) => b.attributes('disabled') !== undefined)).toBe(true);
+
+      finish(true);
+      await flushPromises();
+      expect(deleteAccount).toHaveBeenCalledTimes(1);
       expect(w.find('.app-dialog').exists()).toBe(false);
-      expect(showToast).toHaveBeenCalledWith('這個功能還在準備中喵');
+      expect(showToast).toHaveBeenCalledWith('帳號和紀錄都刪掉了喵，有緣再見');
+      expect(navigateTo).toHaveBeenCalledWith({ name: RouteName.Index });
+    });
+
+    it('a failed delete keeps the dialog open with the reason, and can be tried again', async () => {
+      deleteAccount.mockResolvedValueOnce(false);
+      const w = mountPage();
+      await w.find('.account-row--warn button').trigger('click');
+      await w.find('.delete-dialog__actions button').trigger('click');
+      await flushPromises();
+
+      expect(w.find('.app-dialog').exists()).toBe(true);
+      expect(w.find('.app-dialog .app-alert').text()).toBe('帳號沒有刪除成功喵，再試一次看看');
+      expect(navigateTo).not.toHaveBeenCalled();
+
+      await w.find('.delete-dialog__actions button').trigger('click');
+      await flushPromises();
+      expect(deleteAccount).toHaveBeenCalledTimes(2);
+      expect(navigateTo).toHaveBeenCalledWith({ name: RouteName.Index });
     });
 
     it('先不要 closes the dialog without a toast', async () => {
