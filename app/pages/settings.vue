@@ -31,13 +31,6 @@
 
         <!-- 帳號 -->
         <app-card class="account-card" title="帳號">
-          <div class="account-row account-row--soft">
-            <div class="account-row__text">
-              <p class="account-row__title">停用帳號</p>
-              <p class="account-row__desc text-muted">先讓貓咪睡一下。紀錄會保留，之後用同一個信箱登入就會恢復。</p>
-            </div>
-            <app-button variant="outline" size="md" label="停用" @click="onDeactivateClick" />
-          </div>
           <div class="account-row account-row--warn">
             <div class="account-row__text">
               <p class="account-row__title">刪除帳號</p>
@@ -100,7 +93,6 @@ import { computed, reactive, ref } from 'vue';
 import { MAX_DISPLAY_NAME_LENGTH } from '~/constants/user';
 import { usePreferences } from '~/composables/usePreferences';
 import { MemberSaveStatus } from '~/types/preferences';
-import { FEATURE_NOT_READY_MESSAGE } from '~/constants/feature';
 import { RouteName } from '~/constants/navigation';
 
 const NAME_HINT = '顯示在右上角';
@@ -159,11 +151,6 @@ const onSaveNameClick = async () => {
   }
 };
 
-// 停用帳號: UI only for now
-const onDeactivateClick = () => {
-  showToast(FEATURE_NOT_READY_MESSAGE);
-};
-
 const onDeleteDialogClose = () => {
   if (isDeleting.value) return;
   deleteError.value = '';
@@ -195,9 +182,6 @@ const onDeleteConfirmClick = async () => {
 
 .account-row {
   @apply flex flex-wrap items-center justify-between gap-3 rounded-inset px-4 py-3;
-}
-.account-row--soft {
-  @apply bg-soft;
 }
 .account-row--warn {
   @apply bg-warn-bg;

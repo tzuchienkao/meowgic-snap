@@ -167,23 +167,16 @@ describe('pages/settings.vue', () => {
   });
 
   describe('帳號', () => {
-    it('renders the 停用 and 刪除帳號 rows', () => {
+    it('renders only the 刪除帳號 row', () => {
       const w = mountPage();
       const card = w.find('.account-card');
       expect(card.find('.app-card__title').text()).toBe('帳號');
       const rows = card.findAll('.account-row');
-      expect(rows[0]!.text()).toContain('停用帳號');
-      expect(rows[0]!.text()).toContain('先讓貓咪睡一下。紀錄會保留，之後用同一個信箱登入就會恢復。');
-      expect(rows[0]!.find('button').classes()).toEqual(expect.arrayContaining(['app-button--outline', 'app-button--md']));
-      expect(rows[1]!.classes()).toContain('account-row--warn');
-      expect(rows[1]!.text()).toContain('帳號和全部紀錄都會永久刪除，救不回來喵。');
-      expect(rows[1]!.find('button').classes()).toEqual(expect.arrayContaining(['app-button--danger', 'app-button--md']));
-    });
-
-    it('停用 only shows the "not ready" toast', async () => {
-      const w = mountPage();
-      await findButton(w, '停用')!.trigger('click');
-      expect(showToast).toHaveBeenCalledWith('這個功能還在準備中喵');
+      expect(rows).toHaveLength(1);
+      expect(rows[0]!.classes()).toContain('account-row--warn');
+      expect(rows[0]!.text()).toContain('帳號和全部紀錄都會永久刪除，救不回來喵。');
+      expect(rows[0]!.find('button').classes()).toEqual(expect.arrayContaining(['app-button--danger', 'app-button--md']));
+      expect(findButton(w, '停用')).toBeUndefined();
     });
 
     it('刪除帳號 opens an alert dialog with the warning', async () => {

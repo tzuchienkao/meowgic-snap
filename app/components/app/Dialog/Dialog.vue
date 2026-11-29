@@ -31,7 +31,7 @@
 /**
  * Design system: Dialog — centred modal, 30px radius, warm scrim.
  * - Esc and clicking the scrim emit `close` (scrim click is ignored when `persistent`).
- * - `alert` → role="alertdialog" + stronger scrim, for destructive confirms (刪除 / 停用).
+ * - `alert` → role="alertdialog" + stronger scrim, for destructive confirms (刪除帳號).
  * - `catEars` → cat ears on top, for 登入 / 註冊.
  * - Focus moves into the dialog on open, Tab stays inside, and focus returns on close.
  * Extra (not in DS): `closable` shows a × IconButton in the top-right corner.
