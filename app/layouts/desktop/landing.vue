@@ -112,7 +112,8 @@ const onCaptchaError = () => {
   captchaToken.value = '';
   sendError.value = CAPTCHA_LOAD_FAILED_MESSAGE;
 };
-const isWaitingForCaptcha = computed(() => !!captchaSiteKey && !captchaToken.value);
+/** No captcha configured, or the widget has given a token */
+const isCaptchaReady = computed(() => !captchaSiteKey || !!captchaToken.value);
 
 const loading = ref(false);
 const loginStep = ref(LoginStep.Form);
@@ -169,11 +170,11 @@ const startCooldown = (seconds: number) => {
 };
 onBeforeUnmount(stopCooldown);
 
-const canSend = computed(() => !loading.value && cooldownSeconds.value <= 0 && !isWaitingForCaptcha.value);
+const canSend = computed(() => !loading.value && cooldownSeconds.value <= 0 && isCaptchaReady.value);
 const sendButtonLabel = computed(() => {
   if (loading.value) return '寄送中...';
   if (cooldownSeconds.value > 0) return `${cooldownSeconds.value} 秒後可以再寄`;
-  if (isWaitingForCaptcha.value) return '完成人機驗證後就能寄';
+  if (!isCaptchaReady.value) return '完成人機驗證後就能寄';
   return loginStep.value === LoginStep.Sent ? '重新寄送' : '寄送魔法連結';
 });
 

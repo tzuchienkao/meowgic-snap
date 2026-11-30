@@ -75,51 +75,39 @@
 
           <!-- Action Buttons -->
           <div class="action-buttons">
-            <!-- Logged In: Calculate & Save OR Clear -->
-            <template v-if="isLogin">
+            <!-- Calculated: clear for the next one -->
+            <app-button
+              v-if="resultState.isCalculated"
+              variant="secondary"
+              full
+              label="清除資料，算下一筆"
+              :disabled="isProcessing"
+              @click="onClearClick"
+            />
+            <!-- Members: calculate & save -->
+            <app-button
+              v-else-if="isLogin"
+              variant="primary"
+              full
+              label="計算並存檔 ฅ^•ﻌ•^ฅ"
+              :disabled="!canCalculate || isProcessing"
+              @click="onCalculateClick"
+            />
+            <!-- Guests: calculate, or log in to save -->
+            <template v-else>
               <app-button
-                v-if="!resultState.isCalculated"
                 variant="primary"
                 full
-                label="計算並存檔 ฅ^•ﻌ•^ฅ"
+                label="直接計算"
                 :disabled="!canCalculate || isProcessing"
                 @click="onCalculateClick"
               />
               <app-button
-                v-else
-                variant="secondary"
+                variant="strong"
                 full
-                label="清除資料，算下一筆"
+                label="登入存檔 ฅ^•ﻌ•^ฅ"
                 :disabled="isProcessing"
-                @click="onClearClick"
-              />
-            </template>
-
-            <!-- Not Logged In: Calculate OR Login -->
-            <template v-else>
-              <template v-if="!resultState.isCalculated">
-                <app-button
-                  variant="primary"
-                  full
-                  label="直接計算"
-                  :disabled="!canCalculate || isProcessing"
-                  @click="onCalculateClick"
-                />
-                <app-button
-                  variant="strong"
-                  full
-                  label="登入存檔 ฅ^•ﻌ•^ฅ"
-                  :disabled="isProcessing"
-                  @click="onLoginSaveClick"
-                />
-              </template>
-              <app-button
-                v-else
-                variant="secondary"
-                full
-                label="清除資料，算下一筆"
-                :disabled="isProcessing"
-                @click="onClearClick"
+                @click="onLoginSaveClick"
               />
             </template>
           </div>
@@ -141,11 +129,7 @@
           @copy-rest="onCopyRestClick"
         />
 
-        <app-empty-state v-else-if="!resultState.isCalculated" class="result-placeholder" message="算好的結果會出現在這裡喵">
-          <img src="~/assets/images/tabby-cat-lying-stretched.svg" alt="貓咪插畫：橘白貓趴著等" />
-        </app-empty-state>
-
-        <div v-else class="result-area">
+        <div v-else-if="resultState.isCalculated" class="result-area">
           <app-total-card
             class="summary-card"
             :amount="formatNumber(resultState.totalAmount)"
@@ -199,6 +183,10 @@
             :rows="resultRows"
           />
         </div>
+
+        <app-empty-state v-else class="result-placeholder" message="算好的結果會出現在這裡喵">
+          <img src="~/assets/images/tabby-cat-lying-stretched.svg" alt="貓咪插畫：橘白貓趴著等" />
+        </app-empty-state>
       </div>
     </div>
 

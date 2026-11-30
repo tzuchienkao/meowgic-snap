@@ -82,7 +82,8 @@ export const usePreferences = () => {
   // A change made in this visit wins over a load that finishes later (e.g. a toggle while the
   // member's preferences are still being fetched), so a load only fills a missing entry.
   const fillCacheEntry = (key: string, value: IPreferences) => {
-    if (!(key in cache.value)) setCacheEntry(key, value);
+    if (key in cache.value) return;
+    setCacheEntry(key, value);
   };
 
   /** Load the guest's preferences and, when signed in, the member's (client only). */

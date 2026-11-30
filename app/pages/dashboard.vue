@@ -1,17 +1,8 @@
 <template>
   <div class="page-dashboard flex flex-col gap-5">
     <app-page-header title="儀表板" description="喵奴才，這是你到目前為止的兌換紀錄喵" />
-    <app-cat-ear-card v-if="!hasRecords || hasError">
-      <app-empty-state :message="hasError ? ERROR_MESSAGE : EMPTY_MESSAGE">
-        <img src="~/assets/images/cats-food-can.svg" alt="貓咪插畫：空空的罐罐" class="h-30" />
-        <template #actions>
-          <app-button v-if="!hasRecords && !hasError" variant="primary" size="md" @click="onGoHomeClick">去首頁算一次</app-button>
-          <app-button v-if="hasError" variant="primary" size="md" @click="onRetryClick">重試</app-button>
-        </template>
-      </app-empty-state>
-    </app-cat-ear-card>
     <!-- DS: one column under 900px, two columns from 900px (desktop: breakpoint) -->
-    <div v-else class="page-dashboard__body grid grid-cols-1 items-start gap-5 desktop:grid-cols-2">
+    <div v-if="hasSummary" class="page-dashboard__body grid grid-cols-1 items-start gap-5 desktop:grid-cols-2">
       <div class="page-dashboard__column">
         <!-- 累計兌換總金額 -->
         <app-total-card size="lg" label="累計兌換總金額" :amount="formatNumber(totalAmount)">
@@ -85,6 +76,15 @@
         </ul>
       </app-card>
     </div>
+    <app-cat-ear-card v-else>
+      <app-empty-state :message="hasError ? ERROR_MESSAGE : EMPTY_MESSAGE">
+        <img src="~/assets/images/cats-food-can.svg" alt="貓咪插畫：空空的罐罐" class="h-30" />
+        <template #actions>
+          <app-button v-if="hasError" variant="primary" size="md" @click="onRetryClick">重試</app-button>
+          <app-button v-else variant="primary" size="md" @click="onGoHomeClick">去首頁算一次</app-button>
+        </template>
+      </app-empty-state>
+    </app-cat-ear-card>
   </div>
 </template>
 
@@ -116,6 +116,9 @@ const hasRecords = computed(() => {
 const hasError = computed(() => {
   return !!error.value;
 });
+
+/** Loaded with at least one record: show the summary (otherwise the empty / error state) */
+const hasSummary = computed(() => hasRecords.value && !hasError.value);
 
 // 每月金額趨勢: highest month in accent, labels like "107k" ("—" for an empty month)
 const monthlyBars = computed(() => {

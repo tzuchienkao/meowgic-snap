@@ -128,7 +128,7 @@
           <app-button variant="outline" size="sm" label="今天" @click="onTodayClick" />
           <div class="app-date-picker__actions">
             <app-button variant="secondary" size="md" label="清除" :disabled="!draft.start" @click="onClearClick" />
-            <app-button variant="primary" size="md" label="套用" :disabled="!(draft.start && draft.end)" @click="onApplyClick" />
+            <app-button variant="primary" size="md" label="套用" :disabled="!isRangeComplete" @click="onApplyClick" />
           </div>
         </div>
       </div>
@@ -234,6 +234,8 @@ const shownValue = computed(() => {
 });
 const hintText = computed(() => hint);
 const isPicking = computed(() => !!draft.value.start && !draft.value.end);
+/** Both ends picked: 套用 can apply it */
+const isRangeComplete = computed(() => !!draft.value.start && !!draft.value.end);
 
 /** While only a start is picked: the latest day the end can be */
 const spanLimit = computed(() =>

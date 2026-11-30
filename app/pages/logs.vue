@@ -94,15 +94,15 @@
             <button
               type="button"
               class="records-list__year"
-              :aria-expanded="!collapsedYears.includes(group.year)"
+              :aria-expanded="isYearExpanded(group.year)"
               @click="onYearClick(group.year)"
             >
               {{ group.year }} 年
               <span class="records-list__year-count">
-                {{ group.records.length }} 筆 {{ collapsedYears.includes(group.year) ? '▼' : '▲' }}
+                {{ group.records.length }} 筆 {{ isYearExpanded(group.year) ? '▲' : '▼' }}
               </span>
             </button>
-            <ul v-show="!collapsedYears.includes(group.year)" class="records-list__rows">
+            <ul v-show="isYearExpanded(group.year)" class="records-list__rows">
               <li v-for="record in group.records" :key="record.id" class="records-list__item" :data-record-id="record.id">
                 <app-record-row
                   class="records-list__row"
@@ -365,6 +365,8 @@ const onPageChange = (value: number) => {
   isInlineCollapsed.value = false;
   scrollListToTop();
 };
+
+const isYearExpanded = (year: number) => !collapsedYears.value.includes(year);
 
 const onYearClick = (year: number) => {
   collapsedYears.value = collapsedYears.value.includes(year)
