@@ -61,7 +61,7 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'shortcut icon', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-        // 連結 PWA 設定檔，瀏覽器會自動從裡面讀取 192x192 和 512x512 的圖示
+        // PWA 設定檔（名稱、圖示、顏色）；service worker 在 plugins/04.serviceWorker.client.ts 註冊
         { rel: 'manifest', href: '/site.webmanifest' }
       ],
     },

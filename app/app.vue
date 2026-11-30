@@ -15,6 +15,7 @@ import { useTheme } from '~/composables/useTheme.ts';
 import { useAuth } from '~/composables/useAuth.ts';
 import { useToast } from '~/composables/useToast.ts';
 import { usePreferences } from '~/composables/usePreferences';
+import { THEME_COLORS } from '~/constants/site';
 
 const { agentMode, setAgentMode, initAgentMode, cleanupAgentMode } = useAgent();
 const { theme, loadSavedTheme } = useTheme();
@@ -23,7 +24,12 @@ const { toastMessage, isToastVisible } = useToast();
 const { loadPreferences } = usePreferences();
 
 // <html data-theme> follows the derived theme: guests light, members their saved choice.
-useHead({ htmlAttrs: { 'data-theme': theme } });
+// theme-color (the installed app's status bar / the mobile browser bar) matches the page background.
+const themeColor = computed(() => THEME_COLORS[theme.value]);
+useHead({
+  htmlAttrs: { 'data-theme': theme },
+  meta: [{ name: 'theme-color', content: themeColor }],
+});
 
 onMounted(async () => {
   loadSavedTheme();
