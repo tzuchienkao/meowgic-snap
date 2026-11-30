@@ -18,6 +18,7 @@ import type { ISignInResult } from '../../types/auth';
 const DesktopWrapper = defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) });
 const AppHeader = defineComponent({ setup: (_, { slots }) => () => h('header', [slots.header?.(), slots.menu?.()]) });
 const AppPreferencesDrawer = defineComponent({ setup: () => () => h('div', { class: 'drawer-stub' }) });
+const AppFooter = defineComponent({ setup: () => () => h('footer') });
 // Turnstile stand-in: tests drive it through its events; reset() is counted
 const turnstileReset = vi.fn();
 const AppTurnstile = defineComponent({
@@ -39,7 +40,7 @@ const mountLanding = () => {
   wrapper = mount(Landing, {
     attachTo: document.body,
     global: {
-      components: { AppAlert, AppButton, AppInput, AppDialog, AppIconButton, AppCatEarCard, AppTurnstile, DesktopWrapper, AppHeader, AppPreferencesDrawer }
+      components: { AppAlert, AppButton, AppInput, AppDialog, AppIconButton, AppCatEarCard, AppTurnstile, DesktopWrapper, AppHeader, AppPreferencesDrawer, AppFooter }
     }
   });
   return wrapper;

@@ -5,7 +5,9 @@ export enum RouteName {
   Index = 'index',
   Dashboard = 'dashboard',
   Logs = 'logs',
-  Settings = 'settings'
+  Settings = 'settings',
+  Privacy = 'privacy',
+  Terms = 'terms'
 }
 
 /** Pages only a signed-in member can open; middleware/auth.global.ts sends guests home */
