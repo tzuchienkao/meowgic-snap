@@ -15,7 +15,7 @@ import { useTheme } from '~/composables/useTheme.ts';
 import { useAuth } from '~/composables/useAuth.ts';
 import { useToast } from '~/composables/useToast.ts';
 import { usePreferences } from '~/composables/usePreferences';
-import { THEME_COLORS } from '~/constants/site';
+import { SITE_URL, THEME_COLORS } from '~/constants/site';
 
 const { agentMode, setAgentMode, initAgentMode, cleanupAgentMode } = useAgent();
 const { theme, loadSavedTheme } = useTheme();
@@ -26,9 +26,17 @@ const { loadPreferences } = usePreferences();
 // <html data-theme> follows the derived theme: guests light, members their saved choice.
 // theme-color (the installed app's status bar / the mobile browser bar) matches the page background.
 const themeColor = computed(() => THEME_COLORS[theme.value]);
+// The page's production address (the site is also reachable on *.pages.dev): search engines
+// index this one, and share previews link to it.
+const route = useRoute();
+const pageUrl = computed(() => `${SITE_URL}${route.path}`);
 useHead({
   htmlAttrs: { 'data-theme': theme },
-  meta: [{ name: 'theme-color', content: themeColor }],
+  meta: [
+    { name: 'theme-color', content: themeColor },
+    { property: 'og:url', content: pageUrl },
+  ],
+  link: [{ rel: 'canonical', href: pageUrl }],
 });
 
 onMounted(async () => {

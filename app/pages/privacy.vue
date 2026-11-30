@@ -100,7 +100,9 @@
 import { RouteName } from '~/constants/navigation';
 import { CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, SITE_TITLE } from '~/constants/site';
 
-useHead({ title: `隱私權政策 · ${SITE_TITLE}` });
+const title = `隱私權政策 · ${SITE_TITLE}`;
+const description = '神機喵算 Meowgic Snap 的隱私權政策：說明我們收集哪些資料、怎麼使用、保存多久，以及你可以怎麼查詢、匯出或刪除自己的資料。';
+useSeoMeta({ title, description, ogTitle: title, ogDescription: description });
 </script>
 
 <style scoped>

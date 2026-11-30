@@ -72,7 +72,9 @@
 import { RouteName } from '~/constants/navigation';
 import { CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, SITE_TITLE } from '~/constants/site';
 
-useHead({ title: `使用條款 · ${SITE_TITLE}` });
+const title = `使用條款 · ${SITE_TITLE}`;
+const description = '神機喵算 Meowgic Snap 的使用條款：服務內容、計算結果僅供參考、帳號與使用規範、紀錄保存與服務變更。';
+useSeoMeta({ title, description, ogTitle: title, ogDescription: description });
 </script>
 
 <style scoped>

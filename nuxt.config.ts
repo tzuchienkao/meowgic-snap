@@ -1,5 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
-import { SITE_TITLE } from './app/constants/site';
+import { SITE_DESCRIPTION, SITE_SHARE_IMAGE, SITE_TITLE } from './app/constants/site';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -50,6 +50,20 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: SITE_TITLE,
+      htmlAttrs: { lang: 'zh-Hant-TW' },
+      // Search results and share previews (LINE, Facebook, X); pages override title / description
+      meta: [
+        { name: 'description', content: SITE_DESCRIPTION },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: SITE_TITLE },
+        { property: 'og:locale', content: 'zh_TW' },
+        { property: 'og:title', content: SITE_TITLE },
+        { property: 'og:description', content: SITE_DESCRIPTION },
+        { property: 'og:image', content: SITE_SHARE_IMAGE },
+        { property: 'og:image:width', content: '512' },
+        { property: 'og:image:height', content: '512' },
+        { name: 'twitter:card', content: 'summary' },
+      ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
