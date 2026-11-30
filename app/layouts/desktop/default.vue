@@ -17,7 +17,9 @@
     <main>
       <slot />
     </main>
-    <footer class="p-4"></footer>
+    <footer class="p-4">
+      <img src="~/assets/text_logo.svg" class="h-15 mx-auto" />
+    </footer>
   </desktop-wrapper>
 </template>
 

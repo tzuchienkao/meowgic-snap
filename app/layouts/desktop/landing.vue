@@ -15,7 +15,9 @@
     <main>
       <slot />
     </main>
-    <footer class="p-4"></footer>
+    <footer class="p-4">
+      <img src="~/assets/text_logo.svg" class="h-15 mx-auto" />
+    </footer>
     <!-- Guest 偏好設定: tab on the left edge + floating panel (members use the settings page) -->
     <app-preferences-drawer />
     <app-dialog
